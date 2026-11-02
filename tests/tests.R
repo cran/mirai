@@ -328,6 +328,16 @@ connection && NOT_CRAN && {
   test_type("list", res <- mirai_map(c(1,1), rnorm)[.progress])
   test_type("double", res[[1L]])
   test_type("double", res[[2L]])
+  requireNamespace("cli", quietly = TRUE) && {
+    bar <- cli::cli_progress_bar(total = 6L)
+    test_type("list", res <- collect_mirai(mirai_map(c(1,1), rnorm), list(.stop = TRUE, .progress = setNames(2L, bar))))
+    test_equal(getFromNamespace("clienv", "cli")[["progress"]][[bar]][["current"]], 4)
+    test_type("list", collect_mirai(mirai_map(c(1,1), rnorm), ".progress"))
+    test_equal(getFromNamespace("clienv", "cli")[["progress"]][[bar]][["current"]], 4)
+    test_type("list", collect_mirai(mirai_map(c(1,1), rnorm), list(.progress = list(name = "test", caller = "ignored", total = 100L))))
+    test_type("list", collect_mirai(mirai_map(c(1,1), rnorm), list(.progress = list("positional"))))
+    cli::cli_progress_done(id = bar)
+  }
   test_false(daemons(0L))
   msgs <- character()
   withCallingHandlers(
